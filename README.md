@@ -60,42 +60,6 @@ Berikut beberapa folder utama yang digunakan:
 
 ![UI FindFe](images/ui.png)
 
-## Cara Menjalankan Proyek
-
-### 1. Clone repository
-
-```bash
-git clone <url-repository>
-cd AplikasiCariMitraKopi-main
-```
-
-### 2. Install dependency
-
-```bash
-flutter pub get
-```
-
-### 3. Pastikan konfigurasi Firebase tersedia
-
-Proyek ini menggunakan Firebase. Untuk Android, file konfigurasi sudah mengacu pada:
-
-```text
-android/app/google-services.json
-```
-
-Selain itu, inisialisasi Firebase dilakukan melalui:
-
-```text
-lib/firebase_options.dart
-```
-
-Jika ingin menjalankan di environment Firebase yang berbeda, sesuaikan konfigurasi Firebase sesuai proyek Anda.
-
-### 4. Jalankan aplikasi
-
-```bash
-flutter run
-```
 
 ## Requirement
 
@@ -107,11 +71,3 @@ flutter run
 - Nama package Flutter pada proyek ini masih menggunakan identifier internal `server_coba`.
 - Fokus utama aplikasi saat ini adalah pengelolaan data kopi, pencarian mitra, dan informasi seputar kopi.
 - Beberapa fitur menggunakan layanan Firebase, jadi aplikasi membutuhkan konfigurasi project Firebase yang valid agar berjalan penuh.
-
-## Dokumentasi Flutter
-
-Jika baru mulai dengan Flutter, dokumentasi resmi bisa dilihat di:
-
-- [Flutter Documentation](https://docs.flutter.dev/)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Useful Flutter samples](https://docs.flutter.dev/cookbook)
