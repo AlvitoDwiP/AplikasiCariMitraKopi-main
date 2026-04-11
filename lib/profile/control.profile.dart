@@ -1,15 +1,16 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:server_coba/auth/auth.service.dart';
 import 'package:server_coba/ontab/Aboutme.view.dart';
+import 'package:server_coba/shared/widgets/app_network_image.dart';
 import 'package:server_coba/utils/global.color.dart';
 import 'package:server_coba/view/login.view.dart';
 
 class EditProfile extends StatefulWidget {
-  const EditProfile({Key? key});
+  const EditProfile({super.key});
 
   @override
   State<EditProfile> createState() => _EditProfileState();
@@ -30,7 +31,9 @@ class _EditProfileState extends State<EditProfile> {
 
   Future<void> getImage(ImageSource camera) async {
     final image = await ImagePicker().pickImage(source: camera);
-    if (image == null) return;
+    if (image == null) {
+      return;
+    }
     final imageBytes = await image.readAsBytes();
 
     setState(() {
@@ -47,12 +50,24 @@ class _EditProfileState extends State<EditProfile> {
         leading: IconButton(
           icon: const Icon(Icons.logout_rounded, color: Colors.white),
           onPressed: () async {
-            await _googleAuth.logout();
+            final navigator = Navigator.of(context);
+            final messenger = ScaffoldMessenger.of(context);
+            final didLogout = await _googleAuth.logout();
             if (!mounted) {
               return;
             }
-            Navigator.push(
-              context,
+
+            if (!didLogout) {
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('Gagal logout. Coba lagi.'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+              return;
+            }
+
+            navigator.pushReplacement(
               MaterialPageRoute(builder: (_) => const LoginView()),
             );
           },
@@ -82,18 +97,24 @@ class _EditProfileState extends State<EditProfile> {
                           ),
                         ],
                         shape: BoxShape.circle,
-                        image: _imageBytes != null
-                            ? DecorationImage(
-                                image: MemoryImage(_imageBytes!),
-                                fit: BoxFit.fill,
+                      ),
+                      child: ClipOval(
+                        child: _imageBytes != null
+                            ? Image.memory(
+                                _imageBytes!,
+                                fit: BoxFit.cover,
+                                width: 130,
+                                height: 130,
                               )
-                            : _currentUser != null &&
-                                  _currentUser!.photoURL != null
-                            ? DecorationImage(
-                                image: NetworkImage(_currentUser!.photoURL!),
-                                fit: BoxFit.fill,
-                              )
-                            : null,
+                            : AppNetworkImage(
+                                imageUrl: _currentUser?.photoURL,
+                                width: 130,
+                                height: 130,
+                                fit: BoxFit.cover,
+                                fallbackIcon: Icons.person,
+                                fallbackIconSize: 56,
+                                fallbackIconColor: Colors.grey.shade600,
+                              ),
                       ),
                     ),
                     Positioned(
@@ -129,10 +150,6 @@ class _EditProfileState extends State<EditProfile> {
                 false,
               ),
               buildTextField("Email", _currentUser?.email ?? "", false),
-              // buildTextField("No HP", _currentUser?.phoneNumber ?? "",
-              //     false), // Tambahkan fungsi ini sesuai kebutuhan
-              // buildTextField("Password", "",
-              //     true), // Tambahkan fungsi ini sesuai kebutuhan
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
@@ -147,7 +164,7 @@ class _EditProfileState extends State<EditProfile> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => AboutMe()),
+                      MaterialPageRoute(builder: (_) => const AboutMe()),
                     );
                   },
                   child: const Text("Tentang Kami"),
@@ -174,18 +191,12 @@ class _EditProfileState extends State<EditProfile> {
             margin: const EdgeInsets.only(bottom: 8),
             child: Text(
               labelText,
-              style: const TextStyle(
-                // color: Colors.grey,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              // color: Colors.grey[200],
-            ),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
             child: TextField(
               obscureText: isPasswordTextField,
               decoration: InputDecoration(

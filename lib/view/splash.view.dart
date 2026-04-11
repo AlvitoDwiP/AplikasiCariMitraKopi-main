@@ -15,13 +15,14 @@ class SplashView extends StatelessWidget {
       );
     });
     return Scaffold(
-        backgroundColor: GlobalColors.splashscreen,
-        body: const Center(
-          child: Image(
-            image: AssetImage("images/LOGO.png"),
-            width: 170,
-            height: 170,
-          ),
-        ));
+      backgroundColor: GlobalColors.splashscreen,
+      body: const Center(
+        child: Image(
+          image: AssetImage("images/LOGO.png"),
+          width: 170,
+          height: 170,
+        ),
+      ),
+    );
   }
 }

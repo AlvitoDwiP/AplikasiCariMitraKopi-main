@@ -44,10 +44,10 @@ class GoogleAuth {
         await _ensureGoogleSignInInitialized();
         await GoogleSignIn.instance.signOut();
       }
-      await FirebaseAuth.instance.signOut();
+      await instance.signOut();
       return true;
     } catch (e) {
-      print('Error during sign out: $e');
+      debugPrint('Error during sign out: $e');
       return false;
     }
   }
@@ -58,13 +58,13 @@ class AuthService {
 
   static Future<UserCredential> signUp(String email, String password) async {
     try {
-      UserCredential userCredential = await _auth
-          .createUserWithEmailAndPassword(email: email, password: password);
-      return userCredential;
+      return await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
     } catch (e) {
-      // Handle any errors that occur during the sign-up process
-      print('Sign up error: $e');
-      throw e;
+      debugPrint('Sign up error: $e');
+      rethrow;
     }
   }
 }

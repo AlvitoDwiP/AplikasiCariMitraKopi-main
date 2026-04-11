@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 class UserLocation {
@@ -10,8 +11,8 @@ class UserLocation {
 }
 
 class LocationService {
-  GeolocatorPlatform geolocator = GeolocatorPlatform.instance;
-  StreamController<UserLocation> _locationStreamController =
+  final GeolocatorPlatform geolocator = GeolocatorPlatform.instance;
+  final StreamController<UserLocation> _locationStreamController =
       StreamController<UserLocation>();
 
   Stream<UserLocation> get locationStream => _locationStreamController.stream;
@@ -48,13 +49,12 @@ class LocationService {
   void _getLocation() async {
     try {
       geolocator.getPositionStream().listen((Position position) {
-        _locationStreamController.add(UserLocation(
-          position.latitude,
-          position.longitude,
-        ));
+        _locationStreamController.add(
+          UserLocation(position.latitude, position.longitude),
+        );
       });
     } catch (e) {
-      print('Error getting location: $e');
+      debugPrint('Error getting location: $e');
     }
   }
 

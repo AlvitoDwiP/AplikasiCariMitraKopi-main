@@ -7,15 +7,14 @@ class EditPage extends StatefulWidget {
   final String? nama_kopi;
   final String? jumlah;
 
-  const EditPage(
-      {Key? key,
-      this.kopiId,
-      // ignore: non_constant_identifier_names
-      this.nama_kopi,
-      this.jumlah,
-      required String namaKopi,
-      required String gambar})
-      : super(key: key);
+  const EditPage({
+    super.key,
+    this.kopiId,
+    this.nama_kopi,
+    this.jumlah,
+    required String namaKopi,
+    required String gambar,
+  });
 
   @override
   State<EditPage> createState() => _EditPageState();
@@ -42,14 +41,13 @@ class _EditPageState extends State<EditPage> {
       final data = await KopiService.getDataById(kopiId);
       if (data.exists) {
         setState(() {
-          _kopiData = data.data() as Map<String, dynamic>?;
+          _kopiData = data.data();
           _controllerNamaKopi.text = _kopiData?['nama_kopi'] ?? '';
           _controllerJumlah.text = _kopiData?['jumlah'] ?? '';
         });
       }
     } catch (error) {
-      // ignore: avoid_print
-      print('Error fetching data: $error');
+      debugPrint('Error fetching data: $error');
     }
   }
 
@@ -93,15 +91,17 @@ class _EditPageState extends State<EditPage> {
             ),
             const SizedBox(height: 16),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.brown,
-              ),
-              onPressed: () {
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.brown),
+              onPressed: () async {
                 if (widget.kopiId != null) {
-                  _updateData();
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  final messenger = ScaffoldMessenger.of(context);
+                  await _updateData();
+                  if (!mounted) {
+                    return;
+                  }
+                  messenger.showSnackBar(
                     const SnackBar(
-                      content: Text("Data berhasil diupdate"),
+                      content: Text('Data berhasil diupdate'),
                       backgroundColor: Colors.green,
                     ),
                   );
@@ -115,19 +115,24 @@ class _EditPageState extends State<EditPage> {
     );
   }
 
-  void _updateData() {
-    final String namaKopi = _controllerNamaKopi.text;
-    final String jumlah = _controllerJumlah.text;
+  Future<void> _updateData() async {
+    final namaKopi = _controllerNamaKopi.text;
+    final jumlah = _controllerJumlah.text;
 
-    KopiService.update(
-      kopiId: widget.kopiId!,
-      nama_kopi: namaKopi,
-      jumlah: jumlah,
-    ).then((_) {
+    try {
+      await KopiService.update(
+        kopiId: widget.kopiId!,
+        nama_kopi: namaKopi,
+        jumlah: jumlah,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
       Navigator.pop(context);
-    }).catchError((error) {
-      print('Error updating data: $error');
-      // Handle error
-    });
+    } catch (error) {
+      debugPrint('Error updating data: $error');
+    }
   }
 }

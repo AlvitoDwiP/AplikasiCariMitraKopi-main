@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:server_coba/crud/viewKopi.dart';
 import 'package:server_coba/listartikel/data.artikel.dart';
@@ -9,8 +8,7 @@ import 'package:server_coba/utils/global.color.dart';
 import '../profile/control.profile.dart';
 
 class Homepage extends StatefulWidget {
-  late final UserCredential userCredential;
-  // const Homepage({Key? key, required this.userCredential}) : super(key: key);
+  const Homepage({super.key});
 
   @override
   State<Homepage> createState() => _HomepageState();
@@ -43,7 +41,7 @@ class _HomepageState extends State<Homepage> {
   Widget build(BuildContext context) {
     final Color iconColor = isDarkMode
         ? Colors.white
-        : const Color.fromARGB(255, 121, 85, 72); // Warna ikon
+        : const Color.fromARGB(255, 121, 85, 72);
 
     return MaterialApp(
       theme: isDarkMode ? ThemeData.dark() : ThemeData.light(),
@@ -59,8 +57,10 @@ class _HomepageState extends State<Homepage> {
           children: [
             SingleChildScrollView(
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 20,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -69,8 +69,7 @@ class _HomepageState extends State<Homepage> {
                       width: double.infinity,
                       height: 137,
                       decoration: BoxDecoration(
-                        color: GlobalColors
-                            .button, // Ubah warna rectangle sesuai kebutuhan Anda
+                        color: GlobalColors.button,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: TextField(
@@ -94,20 +93,15 @@ class _HomepageState extends State<Homepage> {
                         textAlignVertical: TextAlignVertical.center,
                       ),
                     ),
-                    const SizedBox(
-                      height: 10,
-                    ),
+                    const SizedBox(height: 10),
                     const Text(
                       "Seputar Kopi",
                       style: TextStyle(
-                        // color: Colors.black,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(
-                      height: 10,
-                    ),
+                    const SizedBox(height: 10),
                     Column(
                       children: Artikel.dataArtikel
                           .map((e) => NewlistArtikel(e))
@@ -117,34 +111,20 @@ class _HomepageState extends State<Homepage> {
                 ),
               ),
             ),
-            // Add more pages as needed
-            const ViewMitra(), // Placeholder for Search page
-            ViewKopi(), // Placeholder for Favorite page
-            const EditProfile(), // Placeholder for Profile page
+            const ViewMitra(),
+            const ViewKopi(),
+            const EditProfile(),
           ],
         ),
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: _currentIndex,
           type: BottomNavigationBarType.fixed,
-          selectedItemColor: iconColor, // Ganti warna ikon yang terpilih
+          selectedItemColor: iconColor,
           items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.search),
-              label: 'Search',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.coffee),
-              label: 'Product',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person),
-              label: 'Profile',
-            ),
-            // Add more BottomNavigationBarItems as needed
+            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+            BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+            BottomNavigationBarItem(icon: Icon(Icons.coffee), label: 'Product'),
+            BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
           ],
           onTap: (index) {
             setState(() {

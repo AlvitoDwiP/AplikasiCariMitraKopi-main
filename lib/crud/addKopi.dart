@@ -3,10 +3,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:server_coba/shared/helpers/app_feedback.dart';
+
 import '../auth/kopi.services.dart';
 
 class AddPage extends StatefulWidget {
-  const AddPage({Key? key}) : super(key: key);
+  const AddPage({super.key});
 
   @override
   State<AddPage> createState() => _AddPageState();
@@ -42,60 +44,52 @@ class _AddPageState extends State<AddPage> {
 
   Future<void> _uploadData() async {
     if (_pickedImage == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Anda belum memilih gambar"),
-          backgroundColor: Colors.red,
-        ),
+      AppFeedback.showSnackBar(
+        context,
+        message: 'Anda belum memilih gambar',
+        backgroundColor: Colors.red,
       );
       return;
     }
 
-    String namaKopi = _controllerNamaKopi.text;
-    String jumlah = _controllerJumlah.text;
+    final namaKopi = _controllerNamaKopi.text;
+    final jumlah = _controllerJumlah.text;
 
     if (namaKopi.isEmpty || jumlah.isEmpty) {
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text("Data masih kosong"),
-            content: const Text("Harap lengkapi semua kolom data"),
-            actions: [
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text("OK"),
-              ),
-            ],
-          );
-        },
+      await AppFeedback.showErrorDialog(
+        context,
+        title: 'Data masih kosong',
+        message: 'Harap lengkapi semua kolom data',
       );
       return;
     }
 
     try {
-      // Memanggil fungsi insert untuk menyimpan data ke server
       await KopiService.insert(
         nama_kopi: namaKopi,
         jumlah: jumlah,
         gambarFile: _pickedImage!,
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Data berhasil ditambahkan"),
-          backgroundColor: Colors.green,
-        ),
+      if (!mounted) {
+        return;
+      }
+
+      AppFeedback.showSnackBar(
+        context,
+        message: 'Data berhasil ditambahkan',
+        backgroundColor: Colors.green,
       );
       Navigator.pop(context);
     } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Terjadi kesalahan: $error"),
-          backgroundColor: Colors.red,
-        ),
+      if (!mounted) {
+        return;
+      }
+
+      AppFeedback.showSnackBar(
+        context,
+        message: 'Terjadi kesalahan: $error',
+        backgroundColor: Colors.red,
       );
     }
   }
@@ -115,7 +109,7 @@ class _AddPageState extends State<AddPage> {
             children: [
               Text(
                 "Jenis Kopi",
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -123,7 +117,7 @@ class _AddPageState extends State<AddPage> {
               const SizedBox(height: 8),
               TextField(
                 controller: _controllerNamaKopi,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   hintText: 'Masukkan Jenis Kopi',
                 ),
@@ -131,7 +125,7 @@ class _AddPageState extends State<AddPage> {
               const SizedBox(height: 16),
               Text(
                 "Jumlah",
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -140,7 +134,7 @@ class _AddPageState extends State<AddPage> {
               TextField(
                 controller: _controllerJumlah,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   hintText: 'Masukkan Jumlah',
                 ),

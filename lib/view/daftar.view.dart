@@ -1,15 +1,72 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:server_coba/shared/helpers/app_feedback.dart';
+import 'package:server_coba/shared/widgets/auth_text_field.dart';
 import 'package:server_coba/utils/global.color.dart';
 
 import 'home.view.dart';
 
-final TextEditingController usernameController = TextEditingController();
-final TextEditingController passwordController = TextEditingController();
-final TextEditingController konfirmpasswordController = TextEditingController();
-
-class Register extends StatelessWidget {
+class Register extends StatefulWidget {
   const Register({super.key});
+
+  @override
+  State<Register> createState() => _RegisterState();
+}
+
+class _RegisterState extends State<Register> {
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _register() async {
+    final inputUsername = _usernameController.text;
+    final inputPassword = _passwordController.text;
+    final password2 = _confirmPasswordController.text;
+
+    if (inputPassword != password2) {
+      await AppFeedback.showErrorDialog(
+        context,
+        title: 'Invalid Password',
+        message: 'Password and Confirmation Password do not match.',
+      );
+      return;
+    }
+
+    try {
+      final value = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: inputUsername,
+        password: inputPassword,
+      );
+
+      if (!mounted || value.user == null) {
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const Homepage()),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      await AppFeedback.showErrorDialog(
+        context,
+        title: 'Sign-up Error',
+        message: 'An error occurred during sign-up: $error',
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,105 +92,25 @@ class Register extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Email ',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Colors.white,
-                    ),
-                    child: TextField(
-                      controller: usernameController,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        hintText: "Masukkan Email ",
-                        hintStyle: TextStyle(
-                          fontSize: 15,
-                          color: const Color.fromARGB(
-                            255,
-                            168,
-                            168,
-                            168,
-                          ).withValues(alpha: 0.6),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 17,
-                        ),
-                      ),
-                    ),
+                  AuthTextField(
+                    label: 'Email',
+                    hintText: 'Masukkan Email',
+                    controller: _usernameController,
+                    keyboardType: TextInputType.emailAddress,
                   ),
                   const SizedBox(height: 15),
-                  const Text(
-                    'Password',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Colors.white,
-                    ),
-                    child: TextField(
-                      controller: passwordController,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        hintText: "Masukkan Password",
-                        hintStyle: TextStyle(
-                          fontSize: 15,
-                          color: const Color.fromARGB(
-                            255,
-                            168,
-                            168,
-                            168,
-                          ).withValues(alpha: 0.6),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 17,
-                        ),
-                      ),
-                      obscureText: true, // Menampilkan inputan sebagai password
-                    ),
+                  AuthTextField(
+                    label: 'Password',
+                    hintText: 'Masukkan Password',
+                    controller: _passwordController,
+                    obscureText: true,
                   ),
                   const SizedBox(height: 15),
-                  const Text(
-                    'Konfirmasi Password',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Colors.white,
-                    ),
-                    child: TextField(
-                      controller: konfirmpasswordController,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        hintText: "Konfirmasi Password",
-                        hintStyle: TextStyle(
-                          fontSize: 15,
-                          color: const Color.fromARGB(
-                            255,
-                            168,
-                            168,
-                            168,
-                          ).withValues(alpha: 0.6),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 17,
-                        ),
-                      ),
-                      obscureText: true, // Menampilkan inputan sebagai password
-                    ),
+                  AuthTextField(
+                    label: 'Konfirmasi Password',
+                    hintText: 'Konfirmasi Password',
+                    controller: _confirmPasswordController,
+                    obscureText: true,
                   ),
                   const SizedBox(height: 25),
                   SizedBox(
@@ -146,67 +123,7 @@ class Register extends StatelessWidget {
                         ),
                         backgroundColor: GlobalColors.button,
                       ),
-                      onPressed: () {
-                        String inputUsername = usernameController
-                            .text; // Get the entered username/email
-                        String inputPassword = passwordController.text;
-                        String password2 = konfirmpasswordController.text;
-
-                        if (inputPassword != password2) {
-                          showDialog(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: const Text("Invalid Password"),
-                              content: const Text(
-                                "Password and Confirmation Password do not match.",
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
-                                  child: const Text("OK"),
-                                ),
-                              ],
-                            ),
-                          );
-                          return;
-                        }
-
-                        FirebaseAuth.instance
-                            .createUserWithEmailAndPassword(
-                              email: inputUsername,
-                              password: inputPassword,
-                            )
-                            .then((value) {
-                              if (value.user != null) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => Homepage()),
-                                );
-                              }
-                            })
-                            .catchError((error) {
-                              // Handle sign-up errors
-                              showDialog(
-                                context: context,
-                                builder: (context) => AlertDialog(
-                                  title: const Text("Sign-up Error"),
-                                  content: Text(
-                                    "An error occurred during sign-up: $error",
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                      },
-                                      child: const Text("OK"),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            });
-                      },
+                      onPressed: _register,
                       child: const Text("REGISTER"),
                     ),
                   ),

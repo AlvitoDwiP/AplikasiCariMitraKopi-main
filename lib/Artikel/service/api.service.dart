@@ -15,8 +15,9 @@ class ApiService {
 
       List<dynamic> articles = json['articles'];
 
-      List<ArticleModel> articleList =
-          articles.map((dynamic item) => ArticleModel.fromJson(item)).toList();
+      List<ArticleModel> articleList = articles
+          .map((dynamic item) => ArticleModel.fromJson(item))
+          .toList();
 
       return articleList;
     } else {

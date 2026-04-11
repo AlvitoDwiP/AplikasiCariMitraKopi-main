@@ -6,13 +6,13 @@ import 'package:server_coba/utils/storage_upload.dart';
 
 class MyCollection {
   MyCollection._();
-  static CollectionReference kopies =
-      FirebaseFirestore.instance.collection("kopi");
+  static final CollectionReference<Map<String, dynamic>> kopies =
+      FirebaseFirestore.instance.collection('kopi');
 }
 
 class KopiService {
-  static Future<QuerySnapshot<Object?>> getAll() async {
-    return await MyCollection.kopies.get();
+  static Future<QuerySnapshot<Map<String, dynamic>>> getAll() async {
+    return MyCollection.kopies.get();
   }
 
   static Future<String> _uploadImage(XFile imageFile) async {
@@ -26,23 +26,21 @@ class KopiService {
     return downloadURL;
   }
 
-  static Future<DocumentReference<Object?>> insert({
+  static Future<DocumentReference<Map<String, dynamic>>> insert({
     required String nama_kopi,
     required String jumlah,
     required XFile gambarFile,
   }) async {
     String gambarURL = await _uploadImage(gambarFile);
-    return await MyCollection.kopies.add({
-      "nama_kopi": nama_kopi,
-      "jumlah": jumlah,
-      "gambarURL": gambarURL,
+    return MyCollection.kopies.add({
+      'nama_kopi': nama_kopi,
+      'jumlah': jumlah,
+      'gambarURL': gambarURL,
     });
   }
 
-  static Future<void> delete({
-    required String kopiId,
-  }) async {
-    return await MyCollection.kopies.doc(kopiId).delete();
+  static Future<void> delete({required String kopiId}) async {
+    return MyCollection.kopies.doc(kopiId).delete();
   }
 
   static Future<void> update({
@@ -50,13 +48,15 @@ class KopiService {
     required String nama_kopi,
     required String jumlah,
   }) async {
-    return await MyCollection.kopies.doc(kopiId).update({
-      "nama_kopi": nama_kopi,
-      "jumlah": jumlah,
+    return MyCollection.kopies.doc(kopiId).update({
+      'nama_kopi': nama_kopi,
+      'jumlah': jumlah,
     });
   }
 
-  static Future<DocumentSnapshot<Object?>> getDataById(String kopiId) async {
-    return await MyCollection.kopies.doc(kopiId).get();
+  static Future<DocumentSnapshot<Map<String, dynamic>>> getDataById(
+    String kopiId,
+  ) async {
+    return MyCollection.kopies.doc(kopiId).get();
   }
 }

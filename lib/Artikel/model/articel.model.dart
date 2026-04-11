@@ -24,7 +24,8 @@ class ArticleModel {
   factory ArticleModel.fromJson(Map<String, dynamic> json) {
     return ArticleModel(
       source: Source.fromJson(json['source'] ?? {}),
-      author: json['author'] as String? ??
+      author:
+          json['author'] as String? ??
           '', // Provide an empty string as a default value
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',

@@ -4,7 +4,7 @@ import 'package:server_coba/listartikel/list.artikel.dart';
 
 // ignore: must_be_immutable
 class DetailArtikel extends StatefulWidget {
-  DetailArtikel(this.data, {Key? key}) : super(key: key);
+  DetailArtikel(this.data, {super.key});
   Artikel data;
 
   @override
@@ -34,29 +34,26 @@ class _DetailArtikelState extends State<DetailArtikel> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(
-                height: 8.0,
-              ),
+              const SizedBox(height: 8.0),
               Text(
                 widget.data.penulis!,
-                style: const TextStyle(
-                  color: Colors.black54,
-                ),
+                style: const TextStyle(color: Colors.black54),
               ),
-              const SizedBox(
-                height: 20.0,
-              ),
+              const SizedBox(height: 20.0),
               Hero(
                 tag: "${widget.data.title}",
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(30.0),
-                  child: Image.network(widget.data.urlImage!),
+                  child: Container(
+                    color: Colors.grey[300],
+                    child: const Center(
+                      child: Icon(Icons.image, size: 50),
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(
-                height: 30.0,
-              ),
-              Text(widget.data.content!)
+              const SizedBox(height: 30.0),
+              Text(widget.data.content!),
             ],
           ),
         ),

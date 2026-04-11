@@ -6,7 +6,7 @@ import 'package:server_coba/crud/editKopi.dart';
 import '../auth/kopi.services.dart';
 
 class ViewKopi extends StatefulWidget {
-  ViewKopi({Key? key}) : super(key: key);
+  const ViewKopi({super.key});
 
   @override
   State<ViewKopi> createState() => _ViewKopiState();
@@ -25,7 +25,7 @@ class _ViewKopiState extends State<ViewKopi> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => AddPage()),
+                MaterialPageRoute(builder: (_) => const AddPage()),
               ).then((_) {
                 setState(() {});
               });
@@ -33,19 +33,8 @@ class _ViewKopiState extends State<ViewKopi> {
           ),
         ],
       ),
-      // floatingActionButton: FloatingActionButton(
-      //   backgroundColor: Colors.brown,
-      //   onPressed: () => Navigator.push(
-      //     context,
-      //     MaterialPageRoute(builder: (_) => AddPage()),
-      //   ).then((_) {
-      //     setState(() {});
-      //   }),
-      //   child: const Icon(Icons.add),
-      // ),
       body: FutureBuilder<QuerySnapshot<Map<String, dynamic>>>(
-        future: MyCollection.kopies.get()
-            as Future<QuerySnapshot<Map<String, dynamic>>>?,
+        future: KopiService.getAll(),
         builder: (_, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -65,23 +54,21 @@ class _ViewKopiState extends State<ViewKopi> {
                 elevation: 3,
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: ListTile(
-                  leading: Image.network(
-                    gambarPath, // Use the correct variable name here
+                  leading: Container(
+                    color: Colors.grey[300],
                     width: 60,
                     height: 60,
-                    fit: BoxFit.cover,
+                    child: const Center(
+                      child: Icon(Icons.image, size: 30),
+                    ),
                   ),
                   title: Text(
                     namaKopi,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
                     'Jumlah: $jumlah',
-                    style: const TextStyle(
-                      color: Colors.grey,
-                    ),
+                    style: const TextStyle(color: Colors.grey),
                   ),
                   onTap: () {
                     final kopiId = kopi?.id;

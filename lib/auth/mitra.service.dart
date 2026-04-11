@@ -6,19 +6,17 @@ import 'package:server_coba/utils/storage_upload.dart';
 
 class MitraCollection {
   MitraCollection._();
-  static CollectionReference mitra =
-      FirebaseFirestore.instance.collection("mitra");
+  static final CollectionReference<Map<String, dynamic>> mitra =
+      FirebaseFirestore.instance.collection('mitra');
 }
 
 class MitraService {
-  static Future<QuerySnapshot<Object?>> getAll() async {
-    return await MitraCollection.mitra.get();
+  static Future<QuerySnapshot<Map<String, dynamic>>> getAll() async {
+    return MitraCollection.mitra.get();
   }
 
-  static Future delete({
-    required String mitraId,
-  }) async {
-    return await MitraCollection.mitra.doc(mitraId).delete();
+  static Future<void> delete({required String mitraId}) async {
+    return MitraCollection.mitra.doc(mitraId).delete();
   }
 
   static Future<void> insert({
@@ -33,14 +31,14 @@ class MitraService {
   }) async {
     String gambarURL = await _uploadImage(gambarFile);
     await MitraCollection.mitra.add({
-      "nama_toko": nama_toko,
-      "description": description,
-      "no_hp": no_hp,
-      "alamat": alamat,
-      "gambar": gambarURL,
-      "product": product,
-      "jam_buka": jam_buka,
-      "location": location,
+      'nama_toko': nama_toko,
+      'description': description,
+      'no_hp': no_hp,
+      'alamat': alamat,
+      'gambar': gambarURL,
+      'product': product,
+      'jam_buka': jam_buka,
+      'location': location,
     });
   }
 

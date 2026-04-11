@@ -16,7 +16,7 @@ class EditMitra extends StatefulWidget {
   final String product;
 
   const EditMitra({
-    Key? key,
+    super.key,
     required this.mitraId,
     required this.namaToko,
     required this.gambar,
@@ -28,7 +28,7 @@ class EditMitra extends StatefulWidget {
     required this.product,
     required String latitude,
     required String longitude,
-  }) : super(key: key);
+  });
 
   @override
   State<EditMitra> createState() => _EditMitraState();
@@ -64,10 +64,7 @@ class _EditMitraState extends State<EditMitra> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.brown,
-        title: const Text('Mitra'),
-      ),
+      appBar: AppBar(backgroundColor: Colors.brown, title: const Text('Mitra')),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: mitraStream,
         builder: (context, snapshot) {
@@ -109,11 +106,13 @@ class _EditMitraState extends State<EditMitra> {
                   ),
                   Text(namaToko),
                   const SizedBox(height: 8.0),
-                  Image.network(
-                    gambar,
-                    fit: BoxFit.cover,
+                  Container(
+                    color: Colors.grey[300],
                     width: double.infinity,
                     height: 200.0,
+                    child: const Center(
+                      child: Icon(Icons.image, size: 50),
+                    ),
                   ),
                   const SizedBox(height: 8.0),
                   Row(
@@ -124,14 +123,8 @@ class _EditMitraState extends State<EditMitra> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.brown,
                         ),
-                        icon: const Icon(
-                          Icons.alarm,
-                          color: Colors.white,
-                        ),
-                        label: Text(
-                          jamBuka,
-                          textAlign: TextAlign.center,
-                        ),
+                        icon: const Icon(Icons.alarm, color: Colors.white),
+                        label: Text(jamBuka, textAlign: TextAlign.center),
                       ),
                       ElevatedButton.icon(
                         onPressed: () async {
@@ -142,8 +135,9 @@ class _EditMitraState extends State<EditMitra> {
 
                           // Validasi nomor telepon hanya terdiri dari angka
                           if (modifiedNoHp.contains(RegExp(r'^[0-9]+$'))) {
-                            final uri =
-                                Uri.parse('https://wa.me/$modifiedNoHp');
+                            final uri = Uri.parse(
+                              'https://wa.me/$modifiedNoHp',
+                            );
                             if (await canLaunchUrl(uri)) {
                               await launchUrl(uri);
                             } else {
@@ -156,14 +150,8 @@ class _EditMitraState extends State<EditMitra> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.brown,
                         ),
-                        icon: const Icon(
-                          Icons.phone,
-                          color: Colors.white,
-                        ),
-                        label: Text(
-                          noHp,
-                          textAlign: TextAlign.center,
-                        ),
+                        icon: const Icon(Icons.phone, color: Colors.white),
+                        label: Text(noHp, textAlign: TextAlign.center),
                       ),
                     ],
                   ),

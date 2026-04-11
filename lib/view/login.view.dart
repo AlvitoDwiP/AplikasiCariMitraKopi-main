@@ -2,13 +2,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:server_coba/admin/mitra.adminview.dart';
 import 'package:server_coba/auth/auth.service.dart';
-// import 'package:server_coba/mitra/mitra.view.dart';
+import 'package:server_coba/shared/helpers/app_feedback.dart';
+import 'package:server_coba/shared/widgets/auth_text_field.dart';
 import 'package:server_coba/utils/global.color.dart';
 import 'package:server_coba/view/daftar.view.dart';
 import 'package:server_coba/view/home.view.dart';
-
-final TextEditingController emailController = TextEditingController();
-final TextEditingController passwordController = TextEditingController();
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -18,18 +16,100 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  late GoogleAuth _googleAuth;
+  final GoogleAuth _googleAuth = GoogleAuth();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   @override
-  void initState() {
-    _googleAuth = GoogleAuth();
-    super.initState();
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loginWithEmail() async {
+    if (_emailController.text == 'admin' &&
+        _passwordController.text == 'admin123') {
+      if (!mounted) {
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ViewMitraAdmin()),
+      );
+      return;
+    }
+
+    try {
+      final value = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+
+      if (!mounted || value.user == null) {
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const Homepage()),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      await AppFeedback.showErrorDialog(
+        context,
+        title: 'Login Error',
+        message: 'An error occurred during sign-in: $error',
+      );
+    }
+  }
+
+  Future<void> _loginWithGoogle() async {
+    try {
+      final value = await _googleAuth.signInWithGoogle();
+      if (!mounted || value.user == null) {
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const Homepage()),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      await AppFeedback.showErrorDialog(
+        context,
+        title: 'Login Error',
+        message: 'Google sign-in gagal: $error',
+      );
+    }
+  }
+
+  void _openRegister() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const Register()),
+    );
+  }
+
+  void _showForgotPasswordMessage() {
+    AppFeedback.showSnackBar(
+      context,
+      message: 'Fitur lupa password belum tersedia',
+      backgroundColor: Colors.orange,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // backgroundColor: GlobalColors.background,
       body: Center(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 32),
@@ -38,11 +118,7 @@ class _LoginViewState extends State<LoginView> {
             children: [
               const Text(
                 "Selamat Datang",
-                style: TextStyle(
-                  // color: Colors.black,
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 11),
               const Text(
@@ -55,71 +131,17 @@ class _LoginViewState extends State<LoginView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Username',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Colors.white,
-                    ),
-                    child: TextField(
-                      controller: emailController,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        hintText: "Masukkan Username",
-                        hintStyle: TextStyle(
-                          fontSize: 15,
-                          color: const Color.fromARGB(
-                            255,
-                            168,
-                            168,
-                            168,
-                          ).withValues(alpha: 0.6),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 17,
-                        ),
-                      ),
-                    ),
+                  AuthTextField(
+                    label: 'Username',
+                    hintText: 'Masukkan Username',
+                    controller: _emailController,
                   ),
                   const SizedBox(height: 15),
-                  const Text(
-                    'Password',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      color: Colors.white,
-                    ),
-                    child: TextField(
-                      controller: passwordController,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        hintText: "Masukkan Password",
-                        hintStyle: TextStyle(
-                          fontSize: 15,
-                          color: const Color.fromARGB(
-                            255,
-                            168,
-                            168,
-                            168,
-                          ).withValues(alpha: 0.6),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 17,
-                        ),
-                      ),
-                      obscureText: true, // Menampilkan inputan sebagai password
-                    ),
+                  AuthTextField(
+                    label: 'Password',
+                    hintText: 'Masukkan Password',
+                    controller: _passwordController,
+                    obscureText: true,
                   ),
                   const SizedBox(height: 15),
                 ],
@@ -129,15 +151,11 @@ class _LoginViewState extends State<LoginView> {
                 children: [
                   const SizedBox(width: 110),
                   GestureDetector(
-                    onTap: () {
-                      // aksi ketika teks Forget Password ? diklik
-                      print("Forgot Password");
-                    },
+                    onTap: _showForgotPasswordMessage,
                     child: const Text(
                       "Forgot Password ?",
                       style: TextStyle(
                         fontSize: 12,
-                        // color: Colors.black,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -155,51 +173,7 @@ class _LoginViewState extends State<LoginView> {
                     ),
                     backgroundColor: GlobalColors.button,
                   ),
-                  onPressed: () {
-                    if (emailController.text == 'admin' &&
-                        passwordController.text == 'admin123') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ViewMitraAdmin(),
-                        ),
-                      );
-                    } else {
-                      FirebaseAuth.instance
-                          .signInWithEmailAndPassword(
-                            email: emailController.text,
-                            password: passwordController.text,
-                          )
-                          .then((value) {
-                            if (value.user != null) {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => Homepage()),
-                              );
-                            }
-                          })
-                          .catchError((error) {
-                            // Handle sign-up errors
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text("Sign-up Error"),
-                                content: Text(
-                                  "An error occurred during sign-up: $error",
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.pop(context);
-                                    },
-                                    child: const Text("OK"),
-                                  ),
-                                ],
-                              ),
-                            );
-                          });
-                    }
-                  },
+                  onPressed: _loginWithEmail,
                   child: const Text("LOGIN"),
                 ),
               ),
@@ -214,33 +188,12 @@ class _LoginViewState extends State<LoginView> {
                     ),
                     backgroundColor: GlobalColors.background,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        10,
-                      ), // Sesuaikan radius sesuai kebutuhan Anda
-                      side: const BorderSide(
-                        color: Colors.brown,
-                        width: 2,
-                      ), // Ganti dengan warna dan lebar stroke yang diinginkan
+                      borderRadius: BorderRadius.circular(10),
+                      side: const BorderSide(color: Colors.brown, width: 2),
                     ),
                   ),
-                  onPressed: () {
-                    _googleAuth.signInWithGoogle().then((value) {
-                      if (value.user != null) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => Homepage(),
-                            // builder: (_) => Homepage(userCredential: value)
-                          ),
-                        );
-                      }
-                    });
-                  },
-                  icon: Image.network(
-                    'https://www.freepnglogos.com/uploads/google-logo-png/google-logo-png-google-icon-logo-png-transparent-svg-vector-bie-supply-14.png', // Ganti dengan URL gambar ikon Google Anda
-                    width: 20, // Sesuaikan ukuran ikon sesuai kebutuhan Anda
-                    height: 20,
-                  ),
+                  onPressed: _loginWithGoogle,
+                  icon: const Icon(Icons.account_circle),
                   label: const Text(
                     "Login Dengan Google",
                     style: TextStyle(color: Colors.brown),
@@ -253,14 +206,7 @@ class _LoginViewState extends State<LoginView> {
                 children: [
                   const Text("Belum punya akun?"),
                   GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const Register(),
-                        ),
-                      );
-                    },
+                    onTap: _openRegister,
                     child: const Text(
                       "Sign Up",
                       style: TextStyle(fontWeight: FontWeight.bold),

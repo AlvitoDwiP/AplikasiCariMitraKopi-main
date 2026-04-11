@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:server_coba/location/location.dart';
 
 class MyLocation extends StatefulWidget {
-  const MyLocation({Key? key}) : super(key: key);
+  const MyLocation({super.key});
 
   @override
   State<MyLocation> createState() => _MyLocationState();
@@ -30,9 +30,7 @@ class _MyLocationState extends State<MyLocation> {
   }
 
   Widget buildLoadingView() {
-    return const Center(
-      child: CircularProgressIndicator(),
-    );
+    return const Center(child: CircularProgressIndicator());
   }
 
   void zoomIn() {
@@ -52,10 +50,7 @@ class _MyLocationState extends State<MyLocation> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.brown,
-        title: Text("Lokasi Kamu"),
-      ),
+      appBar: AppBar(backgroundColor: Colors.brown, title: Text("Lokasi Kamu")),
       body: Center(
         child: StreamBuilder<UserLocation>(
           stream: locationStream,

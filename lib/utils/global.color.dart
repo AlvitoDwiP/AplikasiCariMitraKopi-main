@@ -1,14 +1,10 @@
-import 'package:hexcolor/hexcolor.dart';
+import 'package:flutter/material.dart';
 
 class GlobalColors {
-  ////45B3CB main color ECF2F3
-  static HexColor splashscreen = HexColor('FEF8EB');
-  static HexColor background = HexColor('FEFCF8');
-  static HexColor button = HexColor('7C5D5C');
-  static HexColor black = HexColor('130F26');
+  const GlobalColors._();
 
-  // static HexColor mainColor = HexColor('0A2647');
-  // static HexColor textColor = HexColor('0A2647');
-  // static HexColor buttonColor = HexColor('0A2647');
-  // static HexColor backgroundColor = HexColor('F9FAFE');
+  static const Color splashscreen = Color(0xFFFEF8EB);
+  static const Color background = Color(0xFFFEFCF8);
+  static const Color button = Color(0xFF7C5D5C);
+  static const Color black = Color(0xFF130F26);
 }
